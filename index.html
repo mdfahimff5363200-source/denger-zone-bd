@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>DENGER ZONE BD</title>
+<style>
+:root{
+ --bg:#0b1020;--panel:#151d32;--panel2:#1b2740;
+ --purple:#7957ff;--cyan:#20d5d0;--pink:#ff4d91;
+ --text:#f4f6ff;--muted:#929db7;--line:#293650;
+ --green:#27d69a;--orange:#ffb454;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:90px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+ height:68px;background:#10182b;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 17px;position:sticky;top:0;z-index:10
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:17px;letter-spacing:.4px}
+.brand-icon{
+ width:42px;height:42px;display:grid;place-items:center;border-radius:13px;
+ background:linear-gradient(135deg,#9a75ff,#5234d9);box-shadow:0 5px 18px #7957ff55
+}
+.header-btn{background:#202b46;border:1px solid #344260;color:white;border-radius:13px;width:42px;height:42px;font-size:20px}
+main{max-width:850px;margin:auto;padding:17px}
+.page{display:none;animation:show .2s}
+.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{
+ padding:28px 22px;border-radius:23px;min-height:250px;position:relative;overflow:hidden;
+ background:radial-gradient(circle at 85% 20%,#6044c9 0,transparent 35%),
+ linear-gradient(125deg,#18294b,#28205b 55%,#442e9b);
+ border:1px solid #5144a3
+}
+.hero:after{content:"DZ";position:absolute;right:-10px;bottom:-38px;font-size:150px;font-weight:900;color:#ffffff0c;transform:rotate(-12deg)}
+.hero small{color:#8ee8e4;font-weight:bold;letter-spacing:2px;font-size:10px}
+.hero h1{font-size:37px;line-height:1.12;margin:17px 0}
+.hero h1 span{color:#8f83ff}
+.hero p{font-size:14px;line-height:1.7;color:#c6cce2;max-width:390px}
+.btn-white{margin-top:20px;padding:13px 20px;background:#fff;color:#5038ca;border:0;border-radius:12px;font-weight:900}
+.section{margin-top:27px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.heading h2{font-size:20px}
+.muted{color:var(--muted);font-size:12px}
+.link{color:#a99aff;font-weight:bold;border:0;background:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.stat{background:linear-gradient(145deg,#18233b,#121a2d);border:1px solid var(--line);border-radius:14px;padding:15px 5px;text-align:center}
+.stat strong{display:block;color:var(--cyan);font-size:19px;margin-bottom:5px}
+.stat small{color:var(--muted);font-size:10px;letter-spacing:.7px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category{border:1px solid var(--line);background:var(--panel);border-radius:15px;overflow:hidden;text-align:left;color:white}
+.category:active{transform:scale(.97)}
+.art{height:100px;display:flex;align-items:flex-end;padding:12px;font-size:14px;font-weight:900;letter-spacing:.5px}
+.category p{padding:13px;font-size:12px;font-weight:bold}
+.a1{background:linear-gradient(130deg,#9b245e,#ed526e)}
+.a2{background:linear-gradient(130deg,#202c76,#6865ef)}
+.a3{background:linear-gradient(130deg,#9b4c1d,#e8aa39)}
+.a4{background:linear-gradient(130deg,#4b267d,#ad58e8)}
+.a5{background:linear-gradient(130deg,#14528b,#3cafe9)}
+.a6{background:linear-gradient(130deg,#33236c,#8666ee)}
+.a7{background:linear-gradient(130deg,#8b245b,#ed579d)}
+.a8{background:linear-gradient(130deg,#087466,#28c9a6)}
+.card,.formbox,.match{
+ background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px
+}
+.empty{background:var(--panel);border:1px dashed #35435f;border-radius:15px;text-align:center;color:var(--muted);padding:27px 13px;line-height:1.7;font-size:13px}
+.primary{background:linear-gradient(110deg,#7857ff,#5944db);color:white;border:0;border-radius:12px;padding:14px 17px;font-weight:bold;box-shadow:0 5px 17px #6046df35}
+.secondary{background:#202d48;color:#c5bbff;border:1px solid #3c4a6b;border-radius:12px;padding:13px 16px;font-weight:bold}
+.full{width:100%}
+.back{border:0;background:none;color:#a99aff;font-weight:bold;margin-bottom:18px;padding:5px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px;color:#dce3f5}
+.field input,.field select{
+ width:100%;padding:15px 14px;border:1px solid #34425d;border-radius:12px;
+ outline:none;background:#10192c;color:white
+}
+.field input::placeholder{color:#71809d}
+.field input:focus,.field select:focus{border-color:#8c75ff;box-shadow:0 0 0 3px #7957ff22}
+.field select option{background:#10192c}
+.notice{padding:13px;border-radius:12px;background:#282451;border:1px solid #4a4084;color:#c8c0ff;font-size:12px;line-height:1.7;margin:14px 0}
+.wallet-banner{
+ background:linear-gradient(115deg,#087c88,#13b7b4 55%,#2563a9);
+ border-radius:20px;padding:22px;margin-bottom:17px;position:relative;overflow:hidden
+}
+.wallet-banner:after{content:"৳";position:absolute;right:17px;top:-24px;font-size:120px;color:#ffffff18;font-weight:900}
+.wallet-banner small{letter-spacing:1.5px;color:#d2ffff;font-weight:bold}
+.wallet-banner h1{font-size:31px;margin-top:9px}
+.wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wallet-actions button{padding:16px 8px}
+.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:15px 0}
+.method{
+ background:#111a2d;border:1px solid #34425e;border-radius:15px;
+ padding:18px 8px;color:white;text-align:center;min-height:105px
+}
+.method strong{display:block;font-size:15px;margin-bottom:8px}
+.method small{color:var(--muted);font-size:11px}
+.method.selected{border:2px solid var(--cyan);background:#12313b;box-shadow:0 0 14px #20d5d022}
+.step-label{font-size:11px;color:var(--cyan);font-weight:bold;letter-spacing:1.5px;margin-bottom:9px}
+.pay-box{background:linear-gradient(145deg,#4d0750,#a60051);border:1px solid #f04c9b;border-radius:19px;padding:20px;margin-top:15px}
+.pay-box h3{margin-bottom:15px}
+.pay-detail{background:#ffffff16;border:1px solid #ffffff35;padding:14px;border-radius:11px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pay-detail strong{overflow-wrap:anywhere}
+.copy-btn{border:0;border-radius:8px;background:#ffffff24;color:white;padding:9px 12px}
+.instruction{padding:13px 0;border-bottom:1px solid #ffffff30;font-size:13px;line-height:1.6}
+.instruction:last-child{border:0}
+.request-item{background:#111a2d;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;font-size:13px}
+.status{display:inline-block;border-radius:20px;padding:5px 10px;background:#55401e;color:#ffc66c;font-size:10px;font-weight:bold}
+.menu-item{width:100%;background:var(--panel);border:1px solid var(--line);color:white;border-radius:12px;padding:17px;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between}
+footer{text-align:center;background:#10182b;border-top:1px solid var(--line);color:white;padding:27px;margin-top:30px}
+footer p{font-size:11px;color:var(--muted);margin-top:9px}
+.bottom{
+ position:fixed;bottom:0;left:0;width:100%;background:#111a2d;
+ border-top:1px solid #2c3b58;display:flex;justify-content:space-around;
+ padding:10px 2px max(10px,env(safe-area-inset-bottom));z-index:20
+}
+.bottom button{border:0;background:none;color:#8290aa;font-size:10px;min-width:55px}
+.bottom button b{display:block;font-size:21px;margin-bottom:4px}
+.bottom button.active{color:#a997ff;font-weight:bold}
+.toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#283653;color:white;padding:13px 18px;border:1px solid #59698c;border-radius:12px;display:none;z-index:50;max-width:90%;text-align:center;font-size:13px}
+@media(min-width:650px){
+ .categories{grid-template-columns:repeat(4,1fr)}
+ main{padding:25px}
+ .hero{min-height:300px;padding:40px}
+ .hero h1{font-size:48px}
+ .method-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand"><span class="brand-icon">DZ</span>DENGER ZONE BD</div>
+ <button class="header-btn" onclick="go('profile')">♙</button>
+</header>
+
+<main>
+
+<section class="page active" id="home">
+ <div class="hero">
+  <small>WELCOME TO DENGER ZONE BD</small>
+  <h1>PLAY HARD.<br><span>WIN BIG.</span></h1>
+  <p>Join Free Fire tournaments, challenge the best players and fight for victory.</p>
+  <button class="btn-white" onclick="go('categories')">EXPLORE MATCHES →</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong>—</strong><small>PLAYERS</small></div>
+  <div class="stat"><strong>—</strong><small>MATCHES</small></div>
+  <div class="stat"><strong>BD</strong><small>REGION</small></div>
+ </div>
+ <div class="section">
+  <div class="heading"><h2>Game Modes</h2><button class="link" onclick="go('categories')">View All →</button></div>
+  <div class="categories">
+   <button class="category" onclick="category('BR MATCH')"><div class="art a1">BR MATCH</div><p>BR MATCH</p></button>
+   <button class="category" onclick="category('BR SURVIVAL')"><div class="art a2">SURVIVAL</div><p>BR SURVIVAL</p></button>
+   <button class="category" onclick="category('CLASH SQUAD')"><div class="art a3">CLASH SQUAD</div><p>CLASH SQUAD</p></button>
+   <button class="category" onclick="category('KATANA VS KATANA')"><div class="art a4">KATANA</div><p>KATANA VS KATANA</p></button>
+  </div>
+ </div>
+ <div class="section">
+  <div class="heading"><h2>Upcoming Matches</h2><button class="link" onclick="go('matches')">View All →</button></div>
+  <div class="empty">No published tournaments yet.</div>
+ </div>
+ <div class="section">
+  <div class="heading"><h2>Leaderboard</h2><button class="link" onclick="go('leaderboard')">View All →</button></div>
+  <div class="empty">Player rankings will appear here.</div>
+ </div>
+</section>
+
+<section class="page" id="categories">
+ <button class="back" onclick="go('home')">← Back Home</button>
+ <div class="heading"><h2>All Game Modes</h2></div>
+ <div class="categories">
+  <button class="category" onclick="category('BR MATCH')"><div class="art a1">BR MATCH</div><p>BR MATCH</p></button>
+  <button class="category" onclick="category('BR SURVIVAL')"><div class="art a2">SURVIVAL</div><p>BR SURVIVAL</p></button>
+  <button class="category" onclick="category('CLASH SQUAD')"><div class="art a3">CLASH SQUAD</div><p>CLASH SQUAD</p></button>
+  <button class="category" onclick="category('KATANA VS KATANA')"><div class="art a4">KATANA</div><p>KATANA VS KATANA</p></button>
+  <button class="category" onclick="category('LONE WOLF 1V1')"><div class="art a5">LONE WOLF</div><p>LONE WOLF 1V1</p></button>
+  <button class="category" onclick="category('LONE WOLF 2V2')"><div class="art a6">LONE WOLF</div><p>LONE WOLF 2V2</p></button>
+  <button class="category" onclick="category('LONE WOLF LOSE TO WIN')"><div class="art a7">LOSE TO WIN</div><p>LONE WOLF LOSE TO WIN</p></button>
+  <button class="category" onclick="category('FREE MATCH')"><div class="art a8">FREE MATCH</div><p>FREE MATCH</p></button>
+ </div>
+</section>
+
+<section class="page" id="category-matches">
+ <button class="back" onclick="go('categories')">← All Categories</button>
+ <div class="heading"><h2 id="category-title">Matches</h2></div>
+ <div class="empty">No published matches in this category yet.</div>
+</section>
+
+<section class="page" id="matches">
+ <div class="heading"><h2>All Matches</h2></div>
+ <div class="empty">No published tournaments available yet.</div>
+</section>
+
+<section class="page" id="my-matches">
+ <div class="heading"><h2>My Matches</h2></div>
+ <div class="empty">You have not joined any matches yet.<br><button class="primary" style="margin-top:15px" onclick="go('categories')">Explore Matches</button></div>
+</section>
+
+<section class="page" id="results">
+ <div class="heading"><h2>Match Results</h2></div>
+ <div class="empty">No match results available yet.</div>
+</section>
+
+<section class="page" id="leaderboard">
+ <div class="heading"><h2>Leaderboard</h2></div>
+ <div class="empty">No player rankings available yet.</div>
+</section>
+
+<section class="page" id="login">
+ <button class="back" onclick="go('home')">← Back</button>
+ <div class="formbox">
+  <h2>Welcome Back</h2>
+  <p class="muted" style="margin:9px 0 20px">Login to your DENGER ZONE BD account.</p>
+  <form onsubmit="loginForm(event)">
+   <div class="field"><label>Email Address</label><input type="email" id="login-email" placeholder="Enter email" required></div>
+   <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="Enter password" required></div>
+   <button class="primary full">LOGIN</button>
+  </form>
+  <p style="text-align:center;margin-top:20px;font-size:13px">Don't have an account? <button class="link" onclick="go('signup')">Sign Up</button></p>
+ </div>
+</section>
+
+<section class="page" id="signup">
+ <button class="back" onclick="go('home')">← Back</button>
+ <div class="formbox">
+  <h2>Create Account</h2>
+  <form onsubmit="signupForm(event)" style="margin-top:20px">
+   <div class="field"><label>Full Name</label><input id="signup-name" required placeholder="Your name"></div>
+   <div class="field"><label>Username</label><input id="signup-user" required placeholder="Choose username"></div>
+   <div class="field"><label>Email</label><input id="signup-email" type="email" required placeholder="Your email"></div>
+   <div class="field"><label>Phone Number</label><input id="signup-phone" type="tel" required placeholder="01XXXXXXXXX"></div>
+   <div class="field"><label>Free Fire UID</label><input id="signup-uid" required placeholder="Your FF UID"></div>
+   <div class="field"><label>Password</label><input id="signup-password" type="password" minlength="6" required placeholder="Minimum 6 characters"></div>
+   <button class="primary full">CREATE ACCOUNT</button>
+  </form>
+  <p style="text-align:center;margin-top:18px;font-size:13px">Already registered? <button class="link" onclick="go('login')">Login</button></p>
+ </div>
+</section>
+
+<section class="page" id="wallet">
+ <div class="heading"><h2>My Wallet</h2><span class="muted">BDT ৳</span></div>
+ <div class="wallet-banner">
+  <small>AVAILABLE BALANCE</small>
+  <h1>৳ 0.00</h1>
+  <p style="font-size:11px;margin-top:8px;color:#d8ffff">Your wallet balance</p>
+ </div>
+ <div class="wallet-actions">
+  <button class="primary" onclick="startDeposit()">＋ ADD MONEY</button>
+  <button class="secondary" onclick="go('withdraw')">↗ WITHDRAW</button>
+ </div>
+ <div class="section">
+  <div class="heading"><h2>Transaction History</h2></div>
+  <div id="transaction-list" class="empty">No transactions yet.</div>
+ </div>
+</section>
+
+<section class="page" id="deposit">
+ <button class="back" onclick="go('wallet')">← Wallet</button>
+ <div class="formbox" id="deposit-step-1">
+  <div class="step-label">STEP 01 / 03</div>
+  <h2>Add Money</h2>
+  <div class="notice">Enter the amount you want to add to your DENGER ZONE BD wallet. Minimum deposit: 10 BDT.</div>
+  <form onsubmit="chooseDepositAmount(event)">
+   <div class="field"><label>Amount (BDT)</label><input id="deposit-amount" type="number" min="10" step="1" required placeholder="Enter amount"></div>
+   <button class="primary full">CONTINUE →</button>
+  </form>
+ </div>
+
+ <div class="formbox" id="deposit-step-2" style="display:none">
+  <div class="step-label">STEP 02 / 03</div>
+  <h2>Select Payment Method</h2>
+  <p class="muted" style="margin:8px 0">Deposit amount: <strong id="deposit-show-amount" style="color:var(--cyan)"></strong> BDT</p>
+  <div class="method-grid">
+   <button class="method" onclick="selectMethod('bKash')"><strong style="color:#ff5b9d">bKash</strong><small>Mobile Banking</small></button>
+   <button class="method" onclick="selectMethod('Nagad')"><strong style="color:#ff873f">Nagad</strong><small>Mobile Banking</small></button>
+   <button class="method" onclick="selectMethod('Rocket')"><strong style="color:#bd8aff">Rocket</strong><small>Mobile Banking</small></button>
+   <button class="method" onclick="selectMethod('Upay')"><strong style="color:#f2cb49">Upay</strong><small>Mobile Banking</small></button>
+   <button class="method" onclick="selectMethod('PathaoPay')"><strong style="color:#55a9ff">PathaoPay</strong><small>Payment</small></button>
+   <button class="method" onclick="selectMethod('Binance')"><strong style="color:#f4c84c">Binance</strong><small>Crypto</small></button>
+  </div>
+  <button class="secondary full" onclick="depositStep(1)">← BACK</button>
+ </div>
+
+ <div class="formbox" id="deposit-step-3" style="display:none">
+  <div class="step-label">STEP 03 / 03</div>
+  <h2>Payment Instructions</h2>
+  <div class="pay-box">
+   <h3 id="pay-method-title">Payment</h3>
+   <p style="font-size:12px;color:#ffe0ee">Send the exact amount to the official payment account.</p>
+   <div class="pay-detail"><div><small>PAYMENT NUMBER / ID</small><br><strong id="pay-number">Will be configured by admin</strong></div><button class="copy-btn" onclick="copyPaymentNumber()">COPY</button></div>
+   <div class="pay-detail"><div><small>AMOUNT TO SEND</small><br><strong id="pay-amount">0 BDT</strong></div></div>
+   <div class="instruction">1. Open your selected payment app.</div>
+   <div class="instruction">2. Send the exact amount shown above to the official account.</div>
+   <div class="instruction">3. Complete the payment and keep your Transaction ID.</div>
+   <div class="instruction">4. Enter the Transaction ID below and submit your request.</div>
+  </div>
+  <div class="notice">Payment account details must be configured by the website owner before accepting real payments. Never share your PIN or OTP.</div>
+  <form onsubmit="submitDeposit(event)" style="margin-top:18px">
+   <div class="field"><label>Transaction ID</label><input id="deposit-txid" required placeholder="Enter transaction ID"></div>
+   <button class="primary full">SUBMIT DEPOSIT REQUEST</button>
+  </form>
+  <button class="secondary full" style="margin-top:12px" onclick="depositStep(2)">← CHANGE PAYMENT METHOD</button>
+ </div>
+</section>
+
+<section class="page" id="withdraw">
+ <button class="back" onclick="go('wallet')">← Wallet</button>
+ <div class="formbox">
+  <div class="step-label">WITHDRAWAL REQUEST</div>
+  <h2>Withdraw Money</h2>
+  <div class="wallet-banner" style="margin-top:17px;background:linear-gradient(115deg,#075b70,#087d9a)">
+   <small>AVAILABLE BALANCE</small><h1>৳ 0.00</h1>
+  </div>
+  <div class="notice">Minimum withdrawal: 110 BDT. Withdrawals require verified wallet balance and admin approval.</div>
+  <form onsubmit="submitWithdraw(event)">
+   <div class="field"><label>Amount (BDT)</label><input id="withdraw-amount" type="number" min="110" required placeholder="Minimum 110 BDT"></div>
+   <div class="field"><label>Payment Method</label>
+    <select id="withdraw-method" required>
+     <option value="">Select payment method</option>
+     <option>bKash</option><option>Nagad</option><option>Rocket</option>
+     <option>Upay</option><option>PathaoPay</option><option>Binance</option>
+    </select>
+   </div>
+   <div class="field"><label>Account Number / ID</label><input id="withdraw-account" required placeholder="Enter account number or ID"></div>
+   <button class="primary full">SUBMIT WITHDRAWAL REQUEST</button>
+  </form>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <div class="heading"><h2>My Profile</h2></div>
+ <div class="card" style="text-align:center">
+  <div style="font-size:48px;margin-bottom:10px">👤</div>
+  <h2 id="profile-name">Guest Player</h2>
+  <p class="muted" id="profile-email" style="margin-top:7px">Not logged in</p>
+  <button class="primary" style="margin-top:17px" onclick="go(currentUser?'my-matches':'login')" id="profile-login">LOGIN / SIGN UP</button>
+ </div>
+ <div class="section">
+  <button class="menu-item" onclick="go('my-matches')">My Matches <span>→</span></button>
+  <button class="menu-item" onclick="go('wallet')">My Wallet <span>→</span></button>
+  <button class="menu-item" onclick="go('results')">Match Results <span>→</span></button>
+  <button class="menu-item" onclick="go('leaderboard')">Leaderboard <span>→</span></button>
+  <button class="menu-item" onclick="go('rules')">Tournament Rules <span>→</span></button>
+  <button class="menu-item" onclick="go('support')">Help & Support <span>→</span></button>
+  <button class="menu-item" onclick="logout()">Logout <span>→</span></button>
+ </div>
+</section>
+
+<section class="page" id="rules">
+ <button class="back" onclick="go('profile')">← Back</button>
+ <h2 style="margin-bottom:17px">Tournament Rules</h2>
+ <div class="card">
+  <p>1. Use your own registered Free Fire account.</p><br>
+  <p>2. Follow the tournament's specified game mode.</p><br>
+  <p>3. Cheating and unfair play are prohibited.</p><br>
+  <p>4. Follow the room instructions.</p><br>
+  <p>5. Admin decisions and published rules apply.</p><br>
+  <p>6. Read individual tournament rules before joining.</p>
+ </div>
+</section>
+
+<section class="page" id="support">
+ <button class="back" onclick="go('profile')">← Back</button>
+ <h2 style="margin-bottom:17px">Help & Support</h2>
+ <div class="card">
+  <p>Need help with DENGER ZONE BD?</p>
+  <p class="muted" style="margin-top:12px">Official support contact will be added later.</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <h3>DENGER ZONE BD</h3>
+ <p>PLAY • COMPETE • WIN</p>
+ <p>Free Fire Tournament Platform</p>
+ <p>© 2026 DENGER ZONE BD</p>
+</footer>
+
+<nav class="bottom">
+ <button data-page="home" onclick="go('home')"><b>⌂</b>Home</button>
+ <button data-page="matches" onclick="go('matches')"><b>⚔</b>Matches</button>
+ <button data-page="wallet" onclick="go('wallet')"><b>▣</b>Wallet</button>
+ <button data-page="results" onclick="go('results')"><b>🏆</b>Results</button>
+ <button data-page="profile" onclick="go('profile')"><b>♙</b>Profile</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser=JSON.parse(localStorage.getItem("dz_user")||"null");
+let depositAmount=0;
+let selectedMethod="";
+let paymentNumber="";
+
+const paymentAccounts={
+ bKash:"Will be configured by admin",
+ Nagad:"Will be configured by admin",
+ Rocket:"Will be configured by admin",
+ Upay:"Will be configured by admin",
+ PathaoPay:"Will be configured by admin",
+ Binance:"Will be configured by admin"
+};
+
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(!page)return;
+ page.classList.add("active");
+ document.querySelectorAll(".bottom button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+ window.scrollTo({top:0,behavior:"smooth"});
+ updateProfile();
+ if(id==="wallet")renderTransactions();
+}
+
+function category(name){
+ document.getElementById("category-title").textContent=name;
+ go("category-matches");
+}
+
+function showToast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",3000);
+}
+
+function getRequests(){
+ return JSON.parse(localStorage.getItem("dz_requests")||"[]");
+}
+function saveRequest(item){
+ const all=getRequests();
+ all.unshift(item);
+ localStorage.setItem("dz_requests",JSON.stringify(all));
+}
+
+function startDeposit(){
+ depositAmount=0;selectedMethod="";
+ document.getElementById("deposit-amount").value="";
+ depositStep(1);go("deposit");
+}
+function depositStep(step){
+ for(let i=1;i<=3;i++){
+  document.getElementById("deposit-step-"+i).style.display=i===step?"block":"none";
+ }
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function chooseDepositAmount(e){
+ e.preventDefault();
+ const amount=Number(document.getElementById("deposit-amount").value);
+ if(!Number.isFinite(amount)||amount<10){
+  showToast("Minimum deposit is 10 BDT.");return;
+ }
+ depositAmount=amount;
+ document.getElementById("deposit-show-amount").textContent=amount;
+ depositStep(2);
+}
+function selectMethod(method){
+ selectedMethod=method;
+ document.getElementById("pay-method-title").textContent=method+" Payment";
+ document.getElementById("pay-number").textContent=paymentAccounts[method]||"Not configured";
+ document.getElementById("pay-amount").textContent=depositAmount+" BDT";
+ depositStep(3);
+}
+function copyPaymentNumber(){
+ const number=paymentAccounts[selectedMethod]||"";
+ if(number==="Will be configured by admin"){
+  showToast("Payment number has not been configured yet.");return;
+ }
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(number).then(()=>showToast("Copied!")).catch(()=>showToast("Copy not available."));
+ }else showToast("Copy not available in this browser.");
+}
+function submitDeposit(e){
+ e.preventDefault();
+ if(!selectedMethod||depositAmount<10){
+  showToast("Please select a payment method.");return;
+ }
+ const txid=document.getElementById("deposit-txid").value.trim();
+ if(!txid){showToast("Enter your Transaction ID.");return;}
+ saveRequest({
+  type:"Deposit",amount:depositAmount,method:selectedMethod,
+  transactionId:txid,status:"Pending",date:new Date().toLocaleString()
+ });
+ document.getElementById("deposit-txid").value="";
+ showToast("Deposit request saved as Pending on this device.");
+ depositStep(1);go("wallet");
+}
+
+function submitWithdraw(e){
+ e.preventDefault();
+ const amount=Number(document.getElementById("withdraw-amount").value);
+ const method=document.getElementById("withdraw-method").value;
+ const account=document.getElementById("withdraw-account").value.trim();
+ if(!Number.isFinite(amount)||amount<110){
+  showToast("Minimum withdrawal is 110 BDT.");return;
+ }
+ if(!method||!account){showToast("Complete all withdrawal fields.");return;}
+ saveRequest({
+  type:"Withdraw",amount,method,account,
+  status:"Pending",date:new Date().toLocaleString()
+ });
+ document.getElementById("withdraw-amount").value="";
+ document.getElementById("withdraw-method").value="";
+ document.getElementById("withdraw-account").value="";
+ showToast("Withdrawal request saved as Pending on this device.");
+ go("wallet");
+}
+
+function renderTransactions(){
+ const box=document.getElementById("transaction-list");
+ const items=getRequests();
+ if(!items.length){
+  box.className="empty";box.textContent="No transactions yet.";return;
+ }
+ box.className="";
+ box.innerHTML=items.map(item=>`
+  <div class="request-item">
+   <div class="row"><strong>${escapeHTML(item.type)} · ৳${Number(item.amount).toFixed(2)}</strong><span class="status">${escapeHTML(item.status)}</span></div>
+   <p style="color:#929db7;margin-top:8px">${escapeHTML(item.method)} · ${escapeHTML(item.date)}</p>
+   ${item.transactionId?`<p style="color:#929db7;margin-top:5px">TXID: ${escapeHTML(item.transactionId)}</p>`:""}
+  </div>
+ `).join("");
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function signupForm(e){
+ e.preventDefault();
+ const name=document.getElementById("signup-name").value.trim();
+ const username=document.getElementById("signup-user").value.trim();
+ const email=document.getElementById("signup-email").value.trim();
+ const phone=document.getElementById("signup-phone").value.trim();
+ const uid=document.getElementById("signup-uid").value.trim();
+ const password=document.getElementById("signup-password").value;
+ if(localStorage.getItem("dz_user")){
+  showToast("A local profile already exists. Logout first.");return;
+ }
+ if(password.length<6){showToast("Password must be at least 6 characters.");return;}
+ currentUser={name,username,email,phone,uid};
+ localStorage.setItem("dz_user",JSON.stringify(currentUser));
+ showToast("Local profile created. Real account needs Firebase.");
+ go("profile");
+}
+function loginForm(e){
+ e.preventDefault();
+ showToast("Real login will work after Firebase Authentication is connected.");
+}
+function logout(){
+ currentUser=null;
+ localStorage.removeItem("dz_user");
+ showToast("Local profile signed out.");
+ go("home");
+}
+function updateProfile(){
+ const name=document.getElementById("profile-name");
+ const email=document.getElementById("profile-email");
+ const login=document.getElementById("profile-login");
+ if(name&&email){
+  name.textContent=currentUser?currentUser.name:"Guest Player";
+  email.textContent=currentUser?currentUser.email:"Not logged in";
+  login.textContent=currentUser?"MY MATCHES":"LOGIN / SIGN UP";
+ }
+}
+updateProfile();
+</script>
+</body>
+</html>
