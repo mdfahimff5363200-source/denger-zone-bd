@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DENGER ZONE BD Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#0b1220;color:#fff}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:9px;padding:12px;cursor:pointer;font-weight:bold}
+input,select,textarea{width:100%;padding:13px;background:#111d30;border:1px solid #293950;border-radius:9px;color:white;margin:7px 0 14px}
+label{font-size:13px;color:#cbd5e1}
+.login{max-width:410px;margin:12vh auto;padding:25px;background:#131f32;border:1px solid #263750;border-radius:17px}
+.logo{width:55px;height:55px;background:#2563eb;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:17px}
+.login h2{margin:0 0 7px}
+.muted{color:#91a1b8;font-size:13px;line-height:1.6}
+.blue{background:#2563eb;color:white}
+.red{background:#dc3545;color:white}
+.green{background:#059669;color:white}
+.gray{background:#25364f;color:white}
+.top{height:67px;background:#111c2e;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #263750;position:sticky;top:0;z-index:5}
+.brand{font-weight:bold;font-size:17px}
+.brand small{display:block;font-size:10px;color:#8fa1ba;margin-top:4px}
+.layout{display:flex;min-height:calc(100vh - 67px)}
+.sidebar{width:245px;background:#111c2e;padding:14px;flex-shrink:0;border-right:1px solid #263750}
+.sidebar button{display:flex;gap:12px;width:100%;text-align:left;background:transparent;color:#b9c7da;margin:3px 0}
+.sidebar button.active,.sidebar button:hover{background:#233c63;color:white}
+.menuTitle{font-size:10px;color:#647a99;padding:16px 10px 5px}
+.content{padding:20px;width:100%;max-width:1300px;margin:auto}
+.page{display:none}.page.active{display:block}
+h2{font-size:22px;margin:4px 0 20px}
+.card{background:#131f32;border:1px solid #263750;border-radius:13px;padding:17px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#16253b;border:1px solid #263750;border-radius:12px;padding:17px}
+.stat span{font-size:12px;color:#9eafc6}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:#17263c;border:1px solid #2a3b55;padding:13px;border-radius:11px;margin:10px 0}
+.item img{width:100%;max-height:170px;object-fit:cover;border-radius:9px}
+.item p{font-size:13px;color:#bdc9d9;line-height:1.7}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{font-size:12px}
+.badge{font-size:11px;padding:5px 9px;border-radius:20px;background:#25364f;color:#d4e2f5}
+.good{background:#064e3b;color:#6ee7b7}
+.wait{background:#713f12;color:#fcd34d}
+.bad{background:#7f1d1d;color:#fecaca}
+.full{width:100%;margin-top:8px}
+.hidden{display:none!important}
+.empty{text-align:center;padding:25px;color:#8496b1}
+.notice{background:#182e4c;border:1px solid #294b76;color:#a9c9f6;padding:12px;border-radius:9px;font-size:12px;line-height:1.7}
+.preview{width:100%;max-height:180px;object-fit:contain}
+.mobile{display:none;background:#263750;color:white}
+hr{border:0;border-top:1px solid #293950;margin:18px 0}
+@media(max-width:800px){
+ .layout{display:block}.sidebar{width:100%;display:none}
+ .sidebar.show{display:block}.mobile{display:block}
+ .content{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="loginScreen">
+ <div class="login">
+  <div class="logo">⚡</div>
+  <h2>DENGER ZONE BD</h2>
+  <p class="muted">ADMIN CONTROL PANEL<br>Sign in to manage your tournaments</p>
+  <form id="loginForm">
+   <label>Admin Email</label>
+   <input type="email" id="loginEmail" placeholder="Enter admin email" autocomplete="username" required>
+   <label>Password</label>
+   <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+   <button class="blue full" id="loginButton" type="submit">Login to Admin Panel</button>
+  </form>
+  <p id="loginMessage" class="muted" role="status">Firebase Admin Login প্রস্তুত।</p>
+  <div class="notice">শুধু অনুমোদিত Admin Email ও Password দিয়ে প্রবেশ করা যাবে।</div>
+ </div>
+</section>
+
+<section id="adminApp" class="hidden">
+ <header class="top">
+  <div class="brand">⚡ DENGER ZONE BD<small>TOURNAMENT ADMIN</small></div>
+  <div>
+   <button class="mobile" onclick="toggleMenu()">☰ Menu</button>
+   <button class="red" onclick="logout()">Logout</button>
+  </div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar" id="sidebar">
+   <div class="menuTitle">MAIN MENU</div>
+   <button class="active" onclick="go('dashboard',this)">▦ Dashboard</button>
+   <button onclick="go('tournaments',this)">🏆 Tournaments</button>
+   <button onclick="go('players',this)">👥 Players Management</button>
+   <div class="menuTitle">PAYMENT MANAGEMENT</div>
+   <button onclick="go('deposits',this)">💰 Deposit Requests</button>
+   <button onclick="go('withdrawals',this)">🏦 Withdraw Requests</button>
+   <button onclick="go('payments',this)">💳 Payment Settings</button>
+   <div class="menuTitle">GAME MANAGEMENT</div>
+   <button onclick="go('results',this)">🥇 Results & Winners</button>
+   <button onclick="go('leaderboard',this)">📊 Leaderboard</button>
+   <div class="menuTitle">COMMUNICATION</div>
+   <button onclick="go('announcements',this)">📢 Announcements</button>
+   <button onclick="go('support',this)">💬 Support & Reports</button>
+   <div class="menuTitle">SETTINGS</div>
+   <button onclick="go('website',this)">⚙ Website Settings</button>
+   <button onclick="go('security',this)">🛡 Admin Security</button>
+  </aside>
+
+  <main class="content">
+   <section id="dashboard" class="page active">
+    <h2>Dashboard</h2>
+    <div class="stats">
+     <div class="stat"><span>Total Tournaments</span><strong id="statT">0</strong></div>
+     <div class="stat"><span>Total Players</span><strong id="statP">0</strong></div>
+     <div class="stat"><span>Deposit Requests</span><strong id="statD">0</strong></div>
+     <div class="stat"><span>Withdraw Requests</span><strong id="statW">0</strong></div>
+    </div>
+    <div class="card">
+     <h3>Quick Actions</h3>
+     <div class="grid">
+      <button class="blue" onclick="goById('tournaments')">＋ Create Tournament</button>
+      <button class="gray" onclick="goById('players')">Manage Players</button>
+      <button class="gray" onclick="goById('deposits')">Deposit Requests</button>
+      <button class="gray" onclick="goById('results')">Add Results</button>
+     </div>
+    </div>
+    <div class="card"><h3>Recent Tournaments</h3><div id="recent"></div></div>
+   </section>
+
+   <section id="tournaments" class="page">
+    <h2>🏆 Tournament Management</h2>
+    <div class="card">
+     <h3 id="tourHeading">Create Tournament</h3>
+     <form id="tourForm">
+      <input type="hidden" id="tourId">
+      <label>Tournament Name</label><input id="tourName" required>
+      <div class="grid">
+       <div><label>Game Mode</label><select id="tourMode"><option>BR Match</option><option>BR Survival</option><option>Clash Squad</option><option>Katana vs Katana</option><option>Lone Wolf 1v1</option><option>Lone Wolf 2v2</option><option>Lone Wolf Lose to Win</option><option>Free Match</option></select></div>
+       <div><label>Entry Fee (৳)</label><input id="tourFee" type="number" min="0" required></div>
+       <div><label>Winning Prize (৳)</label><input id="tourPrize" type="number" min="0" required></div>
+       <div><label>Maximum Players</label><input id="tourMax" type="number" min="1" required></div>
+      </div>
+      <label>Tournament Logo / Image</label><input type="file" id="tourFile" accept="image/*">
+      <img id="tourPreview" class="preview hidden">
+      <label>Start Date & Time</label><input id="tourDate" type="datetime-local" required>
+      <label>Description / Rules</label><textarea id="tourDesc" rows="3"></textarea>
+      <div class="grid">
+       <div><label>Room ID</label><input id="roomId"></div>
+       <div><label>Room Password</label><input id="roomPass"></div>
+      </div>
+      <label>Status</label><select id="tourStatus"><option>Published</option><option>Draft</option><option>Cancelled</option></select>
+      <button class="blue full" id="tourSave">Create Tournament</button>
+      <button type="button" class="gray full hidden" id="cancelEdit" onclick="resetTour()">Cancel Edit</button>
+     </form>
+    </div>
+    <div class="card"><h3>All Tournaments</h3><div id="tourList"></div></div>
+   </section>
+
+   <section id="players" class="page"><h2>👥 Players Management</h2>
+    <div class="card"><h3>Add Player</h3><form id="playerForm">
+     <label>Player Name</label><input id="pName" required>
+     <label>Player UID</label><input id="pUid" required>
+     <label>Phone / Email</label><input id="pContact">
+     <label>Wallet Balance</label><input id="pBalance" type="number" value="0">
+     <button class="blue full">Add Player</button>
+    </form></div>
+    <div class="card"><h3>Player List</h3><div id="playerList"></div></div>
+   </section>
+
+   <section id="deposits" class="page"><h2>💰 Deposit Requests</h2>
+    <div class="card"><h3>Deposit Request Management</h3><form id="depForm">
+     <label>Player UID</label><input id="dUid" required>
+     <label>Amount</label><input id="dAmount" type="number" min="1" required>
+     <label>Method</label><select id="dMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option></select>
+     <label>Transaction ID</label><input id="dTrx">
+     <button class="blue full">Add Request</button>
+    </form></div>
+    <div class="card"><h3>Requests</h3><div id="depList"></div></div>
+   </section>
+
+   <section id="withdrawals" class="page"><h2>🏦 Withdraw Requests</h2>
+    <div class="card"><h3>Withdrawal Management</h3><form id="withForm">
+     <label>Player UID</label><input id="wUid" required>
+     <label>Amount</label><input id="wAmount" type="number" min="1" required>
+     <label>Method</label><select id="wMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option></select>
+     <label>Account Number</label><input id="wNumber" required>
+     <button class="blue full">Add Request</button>
+    </form></div>
+    <div class="card"><h3>Requests</h3><div id="withList"></div></div>
+   </section>
+
+   <section id="payments" class="page"><h2>💳 Payment Settings</h2>
+    <div class="card"><form id="paymentForm">
+     <label>bKash Number</label><input id="bkash">
+     <label>Nagad Number</label><input id="nagad">
+     <label>Rocket Number</label><input id="rocket">
+     <label>Upay Number</label><input id="upay">
+     <label>Other Payment Details</label><textarea id="otherPay"></textarea>
+     <label>Payment Instructions</label><textarea id="payInstruction"></textarea>
+     <button class="blue full">Save Settings</button>
+    </form></div>
+   </section>
+
+   <section id="results" class="page"><h2>🥇 Results & Winners</h2>
+    <div class="card"><form id="resultForm">
+     <label>Tournament</label><select id="rTour"></select>
+     <label>Winner Name</label><input id="rName" required>
+     <label>Player UID</label><input id="rUid">
+     <label>Position</label><select id="rPosition"><option>1st Place</option><option>2nd Place</option><option>3rd Place</option></select>
+     <label>Prize</label><input id="rPrize" type="number" value="0">
+     <label>Score / Kills</label><input id="rScore">
+     <button class="blue full">Save Result</button>
+    </form></div><div class="card"><h3>Results</h3><div id="resultList"></div></div>
+   </section>
+
+   <section id="leaderboard" class="page"><h2>📊 Leaderboard</h2>
+    <div class="card"><form id="leaderForm">
+     <label>Player Name</label><input id="lName" required>
+     <label>UID</label><input id="lUid">
+     <label>Points</label><input id="lPoints" type="number" required>
+     <button class="blue full">Add Player</button>
+    </form></div><div class="card"><div id="leaderList"></div></div>
+   </section>
+
+   <section id="announcements" class="page"><h2>📢 Announcements</h2>
+    <div class="card"><form id="annForm">
+     <label>Title</label><input id="aTitle" required>
+     <label>Message</label><textarea id="aText" required></textarea>
+     <label>Type</label><select id="aType"><option>General</option><option>Tournament</option><option>Payment</option><option>Important</option></select>
+     <button class="blue full">Publish Announcement</button>
+    </form></div><div class="card"><div id="annList"></div></div>
+   </section>
+
+   <section id="support" class="page"><h2>💬 Support & Reports</h2>
+    <div class="card"><form id="supportForm">
+     <label>Player UID</label><input id="sUid">
+     <label>Subject</label><input id="sSubject" required>
+     <label>Details</label><textarea id="sText" required></textarea>
+     <label>Category</label><select id="sType"><option>Support</option><option>Payment Report</option><option>Player Report</option></select>
+     <button class="blue full">Add Ticket</button>
+    </form></div><div class="card"><div id="supportList"></div></div>
+   </section>
+
+   <section id="website" class="page"><h2>⚙ Website Settings</h2>
+    <div class="card"><form id="siteForm">
+     <label>Website Name</label><input id="siteName" value="DENGER ZONE BD">
+     <label>Description</label><textarea id="siteDesc"></textarea>
+     <label>Contact Email</label><input id="siteEmail">
+     <label>WhatsApp Number</label><input id="sitePhone">
+     <label>Facebook Link</label><input id="siteFacebook">
+     <label>Website Notice</label><textarea id="siteNotice"></textarea>
+     <button class="blue full">Save Website Settings</button>
+    </form></div>
+   </section>
+
+   <section id="security" class="page"><h2>🛡 Admin Security</h2>
+    <div class="card">
+     <h3>Firebase Authentication</h3>
+     <div class="notice">Firebase Email/Password Login সক্রিয়। Admin UID এবং Firestore admins document যাচাই করে প্রবেশ অনুমোদন করা হয়।</div>
+     <label>Admin Email (Setup note)</label><input id="adminEmail" type="email" placeholder="Admin email">
+     <button class="blue full" onclick="localAdminEmail()">Save Email Note</button>
+     <p class="muted">এটি শুধু নোট। Password এখানে সংরক্ষণ করা হয় না।</p>
+     <hr>
+     <button class="gray full" onclick="exportData()">Export Data JSON</button>
+     <button class="red full" onclick="clearData()">Delete All Local & Cloud Data</button>
+    </div>
+   </section>
+  </main>
+ </div>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY="dzbd_dark_admin";
+const empty={tours:[],players:[],deposits:[],withdrawals:[],payments:{},results:[],leaders:[],ann:[],support:[],website:{}};
+let db;
+try{db={...empty,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){db={...empty}}
+let imageData="";
+
+// Keep the existing interface's element references reliable on mobile browsers
+const statT=$("statT"),statP=$("statP"),statD=$("statD"),statW=$("statW");
+const tourList=$("tourList"),recent=$("recent"),rTour=$("rTour"),playerList=$("playerList");
+const resultList=$("resultList"),leaderList=$("leaderList"),annList=$("annList"),supportList=$("supportList");
+const tourForm=$("tourForm"),tourId=$("tourId"),tourName=$("tourName"),tourMode=$("tourMode"),tourFee=$("tourFee"),tourPrize=$("tourPrize"),tourMax=$("tourMax"),tourDate=$("tourDate"),tourDesc=$("tourDesc"),roomId=$("roomId"),roomPass=$("roomPass"),tourStatus=$("tourStatus"),tourPreview=$("tourPreview"),tourHeading=$("tourHeading"),tourSave=$("tourSave"),cancelEdit=$("cancelEdit"),tourFile=$("tourFile");
+const playerForm=$("playerForm"),pName=$("pName"),pUid=$("pUid"),pContact=$("pContact"),pBalance=$("pBalance");
+const depForm=$("depForm"),dUid=$("dUid"),dAmount=$("dAmount"),dMethod=$("dMethod"),dTrx=$("dTrx");
+const withForm=$("withForm"),wUid=$("wUid"),wAmount=$("wAmount"),wMethod=$("wMethod"),wNumber=$("wNumber");
+const paymentForm=$("paymentForm"),bkash=$("bkash"),nagad=$("nagad"),rocket=$("rocket"),upay=$("upay"),otherPay=$("otherPay"),payInstruction=$("payInstruction");
+const resultForm=$("resultForm"),rName=$("rName"),rUid=$("rUid"),rPosition=$("rPosition"),rPrize=$("rPrize"),rScore=$("rScore");
+const leaderForm=$("leaderForm"),lName=$("lName"),lUid=$("lUid"),lPoints=$("lPoints");
+const annForm=$("annForm"),aTitle=$("aTitle"),aText=$("aText"),aType=$("aType");
+const supportForm=$("supportForm"),sUid=$("sUid"),sSubject=$("sSubject"),sText=$("sText"),sType=$("sType");
+const siteForm=$("siteForm"),siteName=$("siteName"),siteDesc=$("siteDesc"),siteEmail=$("siteEmail"),sitePhone=$("sitePhone"),siteFacebook=$("siteFacebook"),siteNotice=$("siteNotice");
+const adminEmail=$("adminEmail");
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+ if(window.dzCloudSync) window.dzCloudSync(db);
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function note(s){alert(s)}
+function showApp(){$("loginScreen").classList.add("hidden");$("adminApp").classList.remove("hidden");render()}
+function logout(){if(window.dzFirebaseLogout)window.dzFirebaseLogout();else{$("adminApp").classList.add("hidden");$("loginScreen").classList.remove("hidden")}}
+function go(p,b){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(p).classList.add("active");document.querySelectorAll(".sidebar button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");$("sidebar").classList.remove("show");render()}
+function goById(p){const b=[...document.querySelectorAll(".sidebar button")].find(x=>x.getAttribute("onclick")?.includes("'"+p+"'"));go(p,b)}
+function toggleMenu(){$("sidebar").classList.toggle("show")}
+function remove(type,id){if(confirm("Delete করবে?")){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function badge(s){return `<span class="badge ${s==="Approved"||s==="Active"||s==="Published"||s==="Closed"?"good":s==="Rejected"||s==="Banned"||s==="Cancelled"?"bad":"wait"}">${esc(s)}</span>`}
+function countdown(date){let n=new Date(date).getTime()-Date.now();if(!date)return "Not set";if(n<=0)return "Started";return Math.floor(n/86400000)+"d "+Math.floor(n%86400000/3600000)+"h "+Math.floor(n%3600000/60000)+"m"}
+function render(){
+ statT.textContent=db.tours.length;statP.textContent=db.players.length;statD.textContent=db.deposits.filter(x=>x.status==="Pending").length;statW.textContent=db.withdrawals.filter(x=>x.status==="Pending").length;
+ tourList.innerHTML=db.tours.map(t=>`<div class="item">${t.image?`<img src="${t.image}" alt="Tournament image">`:""}<h3>${esc(t.name)}</h3>${badge(t.status)}<p>${esc(t.mode)} • Entry ৳${t.fee} • Prize ৳${t.prize}</p><p>Joined: ${t.joined||0}/${t.max} • Starts in ${countdown(t.date)}</p><p>Room ID: ${esc(t.room||"Not set")}</p><div class="actions"><button class="blue" onclick="editTour('${t.id}')">Edit</button><button class="gray" onclick="changeStatus('${t.id}')">Status</button><button class="red" onclick="remove('tours','${t.id}')">Delete</button></div></div>`).join("")||'<div class="empty">No tournaments created</div>';
+ recent.innerHTML=db.tours.slice(-4).reverse().map(t=>`<div class="item"><b>${esc(t.name)}</b><p>${esc(t.mode)} • ${badge(t.status)}</p></div>`).join("")||'<div class="empty">No tournaments yet</div>';
+ rTour.innerHTML='<option value="">Select Tournament</option>'+db.tours.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+ playerList.innerHTML=db.players.map(p=>`<div class="item"><b>${esc(p.name)}</b> ${badge(p.status)}<p>UID: ${esc(p.uid)} • ${esc(p.contact)} • Wallet ৳${p.balance}</p><div class="actions"><button class="gray" onclick="banPlayer('${p.id}')">Ban / Unban</button><button class="red" onclick="remove('players','${p.id}')">Delete</button></div></div>`).join("")||'<div class="empty">No players</div>';
+ requestRender("deposits","depList");requestRender("withdrawals","withList");
+ resultList.innerHTML=db.results.map(r=>`<div class="item"><b>${esc(r.name)}</b><p>${esc(r.position)} • ৳${r.prize} • ${esc(r.score)}</p><button class="red" onclick="remove('results','${r.id}')">Delete</button></div>`).join("")||'<div class="empty">No results</div>';
+ leaderList.innerHTML=[...db.leaders].sort((a,b)=>b.points-a.points).map((p,i)=>`<div class="item">#${i+1} <b>${esc(p.name)}</b><p>UID ${esc(p.uid)} • Points ${p.points}</p><button class="red" onclick="remove('leaders','${p.id}')">Delete</button></div>`).join("")||'<div class="empty">No rankings</div>';
+ annList.innerHTML=db.ann.map(a=>`<div class="item"><b>${esc(a.title)}</b><p>${esc(a.text)}</p><button class="red" onclick="remove('ann','${a.id}')">Delete</button></div>`).join("")||'<div class="empty">No announcements</div>';
+ supportList.innerHTML=db.support.map(s=>`<div class="item"><b>${esc(s.subject)}</b> ${badge(s.status)}<p>${esc(s.text)}</p><p>UID ${esc(s.uid)}</p><button class="green" onclick="closeSupport('${s.id}')">Close</button> <button class="red" onclick="remove('support','${s.id}')">Delete</button></div>`).join("")||'<div class="empty">No tickets</div>';
+}
+function requestRender(type,target){$(target).innerHTML=db[type].map(r=>`<div class="item"><b>${esc(r.uid)}</b> ${badge(r.status)}<p>${esc(r.method)} • ৳${r.amount} • ${esc(r.trx||r.number||"")}</p>${r.status==="Pending"?`<button class="green" onclick="reqAction('${type}','${r.id}','Approved')">Approve</button> <button class="red" onclick="reqAction('${type}','${r.id}','Rejected')">Reject</button>`:""} <button class="gray" onclick="remove('${type}','${r.id}')">Delete</button></div>`).join("")||'<div class="empty">No requests</div>'}
+function reqAction(type,id,s){let r=db[type].find(x=>x.id===id);if(r){r.status=s;save()}}
+function resetTour(){tourForm.reset();tourId.value="";imageData="";tourPreview.classList.add("hidden");tourHeading.textContent="Create Tournament";tourSave.textContent="Create Tournament";cancelEdit.classList.add("hidden")}
+function editTour(id){let t=db.tours.find(x=>x.id===id);if(!t)return;tourId.value=t.id;tourName.value=t.name;tourMode.value=t.mode;tourFee.value=t.fee;tourPrize.value=t.prize;tourMax.value=t.max;tourDate.value=t.date;tourDesc.value=t.desc||"";roomId.value=t.room||"";roomPass.value=t.roomPass||"";tourStatus.value=t.status;imageData=t.image||"";if(imageData){tourPreview.src=imageData;tourPreview.classList.remove("hidden")}tourHeading.textContent="Edit Tournament";tourSave.textContent="Update Tournament";cancelEdit.classList.remove("hidden");window.scrollTo(0,0)}
+function changeStatus(id){let t=db.tours.find(x=>x.id===id);if(t){t.status=t.status==="Published"?"Draft":"Published";save()}}
+tourFile.onchange=e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>350000)return note("Image 350 KB-এর কম হতে হবে");let r=new FileReader();r.onload=()=>{imageData=r.result;tourPreview.src=imageData;tourPreview.classList.remove("hidden")};r.readAsDataURL(f)};
+tourForm.onsubmit=e=>{e.preventDefault();let idv=tourId.value,old=db.tours.find(x=>x.id===idv);let t={id:idv||uid(),name:tourName.value,mode:tourMode.value,fee:+tourFee.value,prize:+tourPrize.value,max:+tourMax.value,date:tourDate.value,desc:tourDesc.value,room:roomId.value,roomPass:roomPass.value,status:tourStatus.value,image:imageData||old?.image||"",joined:old?.joined||0};if(idv)db.tours=db.tours.map(x=>x.id===idv?t:x);else db.tours.push(t);save();resetTour();note("Tournament saved")};
+playerForm.onsubmit=e=>{e.preventDefault();db.players.push({id:uid(),name:pName.value,uid:pUid.value,contact:pContact.value,balance:+pBalance.value,status:"Active"});e.target.reset();save()};
+function banPlayer(id){let p=db.players.find(x=>x.id===id);if(p){p.status=p.status==="Banned"?"Active":"Banned";save()}}
+depForm.onsubmit=e=>{e.preventDefault();db.deposits.push({id:uid(),uid:dUid.value,amount:+dAmount.value,method:dMethod.value,trx:dTrx.value,status:"Pending"});e.target.reset();save()};
+withForm.onsubmit=e=>{e.preventDefault();db.withdrawals.push({id:uid(),uid:wUid.value,amount:+wAmount.value,method:wMethod.value,number:wNumber.value,status:"Pending"});e.target.reset();save()};
+paymentForm.onsubmit=e=>{e.preventDefault();db.payments={bkash:bkash.value,nagad:nagad.value,rocket:rocket.value,upay:upay.value,other:otherPay.value,instruction:payInstruction.value};save();note("Saved")};
+resultForm.onsubmit=e=>{e.preventDefault();db.results.push({id:uid(),tour:rTour.value,name:rName.value,uid:rUid.value,position:rPosition.value,prize:+rPrize.value,score:rScore.value});e.target.reset();save()};
+leaderForm.onsubmit=e=>{e.preventDefault();db.leaders.push({id:uid(),name:lName.value,uid:lUid.value,points:+lPoints.value});e.target.reset();save()};
+annForm.onsubmit=e=>{e.preventDefault();db.ann.push({id:uid(),title:aTitle.value,text:aText.value,type:aType.value});e.target.reset();save()};
+supportForm.onsubmit=e=>{e.preventDefault();db.support.push({id:uid(),uid:sUid.value,subject:sSubject.value,text:sText.value,type:sType.value,status:"Open"});e.target.reset();save()};
+function closeSupport(id){let s=db.support.find(x=>x.id===id);if(s){s.status="Closed";save()}}
+siteForm.onsubmit=e=>{e.preventDefault();db.website={name:siteName.value,desc:siteDesc.value,email:siteEmail.value,phone:sitePhone.value,facebook:siteFacebook.value,notice:siteNotice.value};save();note("Saved")};
+function localAdminEmail(){db.adminEmail=adminEmail.value;save();note("Email note saved")}
+function exportData(){let a=document.createElement("a");let u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="denger-zone-data.json";a.click();URL.revokeObjectURL(u)}
+function clearData(){if(confirm("সব Local ও Cloud Data মুছবে?")){db={...empty};save()}}
+
+window.dzSetDb = function(data) {
+ db = {...empty, ...data};
+ localStorage.setItem(KEY, JSON.stringify(db));
+ render();
+};
+window.dzRender = render;
+
+window.showApp=showApp;
+window.logout=logout;
+window.go=go;
+window.goById=goById;
+window.toggleMenu=toggleMenu;
+window.remove=remove;
+window.editTour=editTour;
+window.changeStatus=changeStatus;
+window.resetTour=resetTour;
+window.reqAction=reqAction;
+window.banPlayer=banPlayer;
+window.closeSupport=closeSupport;
+window.localAdminEmail=localAdminEmail;
+window.exportData=exportData;
+window.clearData=clearData;
+
+render();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged,
+  signOut, setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, getDocs, collection, writeBatch
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA_PtTcgEH6qnpwIJtrEVvhT4X6xCU3m08",
+  authDomain: "denger-zone-bd.firebaseapp.com",
+  projectId: "denger-zone-bd",
+  storageBucket: "denger-zone-bd.firebasestorage.app",
+  messagingSenderId: "658250209387",
+  appId: "1:658250209387:web:1b5050658778ee224eb92e",
+  measurementId: "G-598GS4BJCM"
+};
+const ADMIN_UID = "NcSV4tQSh2NLGXmGZgBc2wD3GWw2";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const firestore = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const loginForm = $("loginForm");
+const loginMessage = $("loginMessage");
+const loginButton = $("loginButton");
+let cloudReady = false;
+let syncChain = Promise.resolve();
+
+const collections = {
+  tours:"tournaments",
+  players:"players",
+  deposits:"depositRequests",
+  withdrawals:"withdrawRequests",
+  results:"results",
+  leaders:"leaderboard",
+  ann:"announcements",
+  support:"supportTickets"
+};
+
+function showLoginMessage(message) {
+  loginMessage.textContent = message;
+}
+function friendlyError(error) {
+  const code = error?.code || "";
+  const messages = {
+    "auth/invalid-credential":"Email অথবা Password ভুল হয়েছে।",
+    "auth/invalid-email":"Email ঠিকভাবে লিখুন।",
+    "auth/user-not-found":"এই Email দিয়ে কোনো Account পাওয়া যায়নি।",
+    "auth/wrong-password":"Password ভুল হয়েছে।",
+    "auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    "auth/network-request-failed":"Internet সংযোগ পরীক্ষা করুন।",
+    "auth/operation-not-allowed":"Firebase Console-এ Email/Password Sign-in চালু করুন।",
+    "permission-denied":"Firestore Rules অনুমতি দিচ্ছে না। Admin rules পরীক্ষা করুন।"
+  };
+  return messages[code] || `${error?.message || "অজানা সমস্যা"} (${code || "no error code"})`;
+}
+
+async function verifyAdmin(user) {
+  if (user.uid !== ADMIN_UID) {
+    throw new Error("এই Email-এর UID নির্ধারিত Admin UID-এর সঙ্গে মিলছে না।");
+  }
+  const adminSnap = await getDoc(doc(firestore,"admins",user.uid));
+  if (!adminSnap.exists()) throw new Error("Firestore admins collection-এ Admin UID document পাওয়া যায়নি।");
+  const adminData = adminSnap.data();
+  if (adminData.active !== true || adminData.role !== "admin") {
+    throw new Error("Admin document-এ active=true এবং role=admin থাকতে হবে।");
+  }
+}
+
+async function loadCloudData() {
+  const data = {
+    tours:[], players:[], deposits:[], withdrawals:[],
+    payments:{}, results:[], leaders:[], ann:[], support:[], website:{}
+  };
+  for (const [key,name] of Object.entries(collections)) {
+    const snap = await getDocs(collection(firestore,name));
+    data[key] = snap.docs.map(d => ({...d.data(),id:d.id}));
+  }
+  const pay = await getDoc(doc(firestore,"paymentSettings","main"));
+  if (pay.exists()) data.payments = pay.data();
+  const site = await getDoc(doc(firestore,"websiteSettings","main"));
+  if (site.exists()) data.website = site.data();
+  return data;
+}
+
+async function syncCloudData(data) {
+  // ছোট Admin dataset-এর জন্য batch-এ sync; প্রতিটি batch 450 write-এর মধ্যে রাখা হয়।
+  const operations = [];
+  for (const [key,name] of Object.entries(collections)) {
+    const snap = await getDocs(collection(firestore,name));
+    const items = Array.isArray(data[key]) ? data[key] : [];
+    const ids = new Set(items.map(x => String(x.id)));
+    snap.docs.forEach(d => {
+      if (!ids.has(d.id)) operations.push(batch => batch.delete(d.ref));
+    });
+    items.forEach(item => {
+      const id = String(item.id || "");
+      if (!id) return;
+      const {id:ignored,...fields} = item;
+      operations.push(batch => batch.set(doc(firestore,name,id),fields));
+    });
+  }
+  operations.push(batch => batch.set(doc(firestore,"paymentSettings","main"),data.payments || {}));
+  operations.push(batch => batch.set(doc(firestore,"websiteSettings","main"),data.website || {}));
+
+  for (let i=0;i<operations.length;i+=450) {
+    const batch = writeBatch(firestore);
+    operations.slice(i,i+450).forEach(operation => operation(batch));
+    await batch.commit();
+  }
+}
+
+window.dzCloudSync = function(data) {
+  if (!cloudReady) return Promise.resolve();
+  syncChain = syncChain.then(() => syncCloudData(data));
+  return syncChain.catch(error => {
+    console.error("Firestore sync error:",error);
+    alert("Firestore-এ Save হয়নি: " + friendlyError(error));
+  });
+};
+
+window.dzFirebaseLogout = async function() {
+  cloudReady = false;
+  await signOut(auth);
+};
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  loginButton.disabled = true;
+  loginButton.textContent = "Logging in...";
+  showLoginMessage("Firebase-এর সঙ্গে সংযোগ হচ্ছে...");
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  try {
+    await setPersistence(auth,browserLocalPersistence);
+    await signInWithEmailAndPassword(auth,email,password);
+    // onAuthStateChanged UID এবং Admin document যাচাই করে Panel খুলবে।
+  } catch(error) {
+    showLoginMessage("Login হয়নি: " + friendlyError(error));
+    loginButton.disabled = false;
+    loginButton.textContent = "Login to Admin Panel";
+  }
+},true);
+
+onAuthStateChanged(auth, async user => {
+  cloudReady = false;
+  if (!user) {
+    $("adminApp").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+    loginButton.disabled = false;
+    loginButton.textContent = "Login to Admin Panel";
+    return;
+  }
+
+  loginButton.disabled = true;
+  showLoginMessage("Admin permission যাচাই হচ্ছে...");
+
+  try {
+    await verifyAdmin(user);
+    showLoginMessage("Cloud Data লোড হচ্ছে...");
+    const cloudData = await loadCloudData();
+
+    // আগে LocalStorage-এর পুরোনো data Cloud-এ অযাচিতভাবে overwrite হবে না।
+    window.dzSetDb(cloudData);
+
+    // settings form-এ saved values দেখাও
+    const p = cloudData.payments || {};
+    $("bkash").value = p.bkash || "";
+    $("nagad").value = p.nagad || "";
+    $("rocket").value = p.rocket || "";
+    $("upay").value = p.upay || "";
+    $("otherPay").value = p.other || "";
+    $("payInstruction").value = p.instruction || "";
+
+    const w = cloudData.website || {};
+    $("siteName").value = w.name || "DENGER ZONE BD";
+    $("siteDesc").value = w.desc || "";
+    $("siteEmail").value = w.email || "";
+    $("sitePhone").value = w.phone || "";
+    $("siteFacebook").value = w.facebook || "";
+    $("siteNotice").value = w.notice || "";
+
+    cloudReady = true;
+    $("loginScreen").classList.add("hidden");
+    $("adminApp").classList.remove("hidden");
+    window.dzRender();
+  } catch(error) {
+    console.error("Admin startup error:",error);
+    showLoginMessage("Panel খোলা যায়নি: " + friendlyError(error));
+    await signOut(auth);
+  }
+});
+</script>
+</body>
+</html>
